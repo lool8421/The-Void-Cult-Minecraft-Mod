@@ -1,5 +1,6 @@
 package com.thevoidcult.items;
 
+import com.thevoidcult.main.TheVoidCultConfigServer;
 import com.thevoidcult.mobs.custom.EndermanCultistEntity;
 import com.thevoidcult.registers.RegisterContent;
 import com.thevoidcult.utils.commonMethods;
@@ -129,7 +130,7 @@ public class SinFruitItem extends Item {
 
         if(entity instanceof Player player) {
             player.getCooldowns().addCooldown(this, 20);
-            commonMethods.randomTeleport(level, player, true);
+            commonMethods.randomTeleport(level, player, TheVoidCultConfigServer.CHORUS_DROP_CHANCE.get().floatValue());
         }
 
         if (!level.isClientSide) {

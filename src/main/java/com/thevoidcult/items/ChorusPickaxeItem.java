@@ -1,5 +1,6 @@
 package com.thevoidcult.items;
 
+import com.thevoidcult.main.TheVoidCultConfigServer;
 import com.thevoidcult.utils.commonMethods;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -48,7 +49,7 @@ public class ChorusPickaxeItem extends PickaxeItem {
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
         if (!level.isClientSide && entity instanceof Player player) {
             if (level.random.nextFloat() < 0.5f) {
-                commonMethods.randomTeleport(level, player, true);
+                commonMethods.randomTeleport(level, player, TheVoidCultConfigServer.CHORUS_DROP_CHANCE.get().floatValue());
             }
         }
         return super.mineBlock(stack, level, state, pos, entity);

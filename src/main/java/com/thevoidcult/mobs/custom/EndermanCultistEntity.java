@@ -7,6 +7,7 @@ import com.thevoidcult.blockEntities.VoidAltarBlockEntity;
 import com.thevoidcult.items.EnderCultistHelmetItem;
 import com.thevoidcult.items.SinsList;
 import com.thevoidcult.main.TheVoidCultConfigServer;
+import com.thevoidcult.utils.commonMethods;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -536,24 +537,6 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
         return false;
     }
 
-    protected void teleportRandomly() {
-
-        if (!this.level().isClientSide() && this.isAlive()) {
-            for(int i = 0; i < 64; ++i) {
-                double d0 = this.getX() + (this.random.nextDouble() - 0.5D) * 16.0D;
-                double d1 = this.getY() + (double)(this.random.nextInt(16) - 8);
-                double d2 = this.getZ() + (this.random.nextDouble() - 0.5D) * 16.0D;
-
-                if (this.randomTeleport(d0, d1, d2, true)) {
-                    EntityTeleportEvent.EnderEntity event = new EntityTeleportEvent.EnderEntity(this, d0, d1, d2);
-                    if (NeoForge.EVENT_BUS.post(event).isCanceled()) continue;
-                    this.level().playSound(null, this.xo, this.yo, this.zo, SoundEvents.CHORUS_FRUIT_TELEPORT, this.getSoundSource(), 1.0F, 1.0F);
-                    this.playSound(SoundEvents.CHORUS_FRUIT_TELEPORT, 1.0F, 1.0F);
-                    break;
-                }
-            }
-        }
-    }
 
     protected void teleportToEntity(Entity entity) {
 
@@ -584,14 +567,14 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
         if(this.isRitualizing()) this.stopRitualManually();
 
         if (source.getDirectEntity() instanceof AbstractArrow) {
-            this.teleportRandomly();
+            commonMethods.randomTeleport(this.level(), this, TheVoidCultConfigServer.ENDERMAN_TP_DROP_CHANCE.get().floatValue());
             return false;
         }
 
         boolean flag = super.hurt(source, amount);
 
         if (!this.level().isClientSide() && flag && this.random.nextFloat() < 0.2f) {
-            this.teleportRandomly();
+            commonMethods.randomTeleport(this.level(), this, TheVoidCultConfigServer.ENDERMAN_TP_DROP_CHANCE.get().floatValue());
         }
 
         return flag;
@@ -643,7 +626,7 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
             if (this.isInWaterOrBubble()) {
                 this.hurt(this.damageSources().magic(), 1.0F);
                 if (this.random.nextFloat() < 0.2F) {
-                    this.teleportRandomly();
+                    commonMethods.randomTeleport(this.level(), this, TheVoidCultConfigServer.ENDERMAN_TP_DROP_CHANCE.get().floatValue());
                 }
             }
             if(this.teleportCooldown > 0) --this.teleportCooldown;

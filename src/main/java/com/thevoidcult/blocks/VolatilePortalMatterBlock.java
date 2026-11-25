@@ -34,7 +34,7 @@ public class VolatilePortalMatterBlock extends Block {
             long lastTp = living.getPersistentData().getLong("voidcult_volatile_tp");
             if (now - lastTp >= 10L) {
                 living.getPersistentData().putLong("voidcult_volatile_tp", now);
-                commonMethods.randomTeleport(level, living, false);
+                commonMethods.randomTeleport(level, living, 0.0f);
             }
         }
         super.stepOn(level, pos, state, entity);
@@ -46,7 +46,7 @@ public class VolatilePortalMatterBlock extends Block {
         boolean destroyed = super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
 
         if (destroyed && !level.isClientSide && !player.isCreative() && !hasSilk) {
-            commonMethods.randomTeleport(level, player, false);
+            commonMethods.randomTeleport(level, player, 0.0f);
         }
         return destroyed;
     }

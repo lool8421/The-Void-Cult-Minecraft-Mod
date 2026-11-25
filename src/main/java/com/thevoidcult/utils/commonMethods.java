@@ -16,7 +16,7 @@ import static com.thevoidcult.events.ModEventBusEvents.spawnPortalMatter;
 
 public class commonMethods {
 
-    public static boolean randomTeleport(Level level, LivingEntity entity, boolean generatesPortalMatter) {
+    public static boolean randomTeleport(Level level, LivingEntity entity, float PortalMatterChance) {
         if (!(level instanceof ServerLevel serverLevel)) return false;
 
         double x = entity.getX();
@@ -44,8 +44,10 @@ public class commonMethods {
                 serverLevel.playSound(null, x, y, z, soundEvent, SoundSource.PLAYERS, 1.0F, 1.0F);
                 entity.playSound(soundEvent, 1.0F, 1.0F);
 
-                if (generatesPortalMatter && serverLevel.random.nextFloat() < TheVoidCultConfigServer.CHORUS_DROP_CHANCE.get()) {
-                    spawnPortalMatter(serverLevel, entity.position());
+                if (serverLevel.random.nextFloat() < TheVoidCultConfigServer.CHORUS_DROP_CHANCE.get()) {
+                    if(level.random.nextFloat() < PortalMatterChance)
+                        spawnPortalMatter(serverLevel, entity.position());
+
                 }
 
                 return true;
