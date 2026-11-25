@@ -272,14 +272,18 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
 
 
     private void validateAltar() {
-        if (this.assignedAltarPos != null) {
-            if (this.level().getBlockEntity(this.assignedAltarPos) instanceof VoidAltarBlockEntity altar) {
-                if (!altar.isCultistAssigned(this.getUUID())) {
-                    this.assignedAltarPos = null;
-                }
-            } else {
+        if (this.assignedAltarPos == null) return;
+
+        if (!this.level().isLoaded(this.assignedAltarPos)) {
+            return;
+        }
+
+        if (this.level().getBlockEntity(this.assignedAltarPos) instanceof VoidAltarBlockEntity altar) {
+            if (!altar.isCultistAssigned(this.getUUID())) {
                 this.assignedAltarPos = null;
             }
+        } else {
+            this.assignedAltarPos = null;
         }
     }
 

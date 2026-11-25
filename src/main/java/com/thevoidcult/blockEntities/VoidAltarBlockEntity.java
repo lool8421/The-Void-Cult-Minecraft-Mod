@@ -51,7 +51,18 @@ public class VoidAltarBlockEntity extends BlockEntity {
         return this.AltarTier;
     }
 
+    private boolean isAreaLoaded(Level level, BlockPos pos, int scanRadius){
+        BlockPos minPos = pos.offset(-scanRadius, -5, -scanRadius);
+        BlockPos maxPos = pos.offset(scanRadius, 0, scanRadius);
+        if (level.hasChunksAt(minPos, maxPos)) {
+            return true;
+        }
+        else return false;
+    }
+
     private void calculateAltarTier(Level level, BlockPos pos) {
+
+        if(!isAreaLoaded(level, pos, 10)) return;
 
         isAnotherAltarNearby(level, pos);
         if(this.isInterfered) {this.AltarTier = 0; return;}
@@ -129,6 +140,7 @@ public class VoidAltarBlockEntity extends BlockEntity {
         if (this.level == null) return;
 
         int radius = TheVoidCultConfigServer.ALTAR_CRYSTAL_RANGE.get();
+        if(!isAreaLoaded(this.level, this.worldPosition, radius)) return;
         AABB scanArea = new AABB(this.worldPosition).inflate(radius);
         List<EndCrystal> crystals = this.level.getEntitiesOfClass(EndCrystal.class, scanArea);
         this.NearbyEndCrystals = Math.min(crystals.size(), TheVoidCultConfigServer.ALTAR_MAX_CRYSTALS.get());
@@ -251,7 +263,6 @@ public class VoidAltarBlockEntity extends BlockEntity {
         List<BlockPos> toRemove = new ArrayList<>();
 
         for (BlockPos pos : this.effigyPos) {
-            // Check isLoaded first so unloaded chunks don't falsely unlink valid effigies
             if (!level.isLoaded(pos)) {
                 continue;
             }
