@@ -458,9 +458,7 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
                 --this.workCooldown;
             }
             else {
-                if (this.tickCount % 100 == 0) {
                     validateAltar();
-                }
 
                 if (this.assignedAltarPos != null && this.workCooldown <= 0) {
                     performWorkCycle();
