@@ -44,11 +44,9 @@ public class commonMethods {
                 serverLevel.playSound(null, x, y, z, soundEvent, SoundSource.PLAYERS, 1.0F, 1.0F);
                 entity.playSound(soundEvent, 1.0F, 1.0F);
 
-                if (serverLevel.random.nextFloat() < TheVoidCultConfigServer.CHORUS_DROP_CHANCE.get()) {
                     if(level.random.nextFloat() < PortalMatterChance)
                         spawnPortalMatter(serverLevel, entity.position());
 
-                }
 
                 return true;
             }

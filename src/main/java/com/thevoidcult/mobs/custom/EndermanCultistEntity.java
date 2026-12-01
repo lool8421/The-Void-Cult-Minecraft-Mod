@@ -407,29 +407,38 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
 
     }
 
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target != null && EnderCultistHelmetItem.isEndermanFriendly(target)) {
+            super.setTarget(null);
+            return;
+        }
+        super.setTarget(target);
+    }
+
     private boolean handleAggression() {
         LivingEntity target = this.getTarget();
-        if(EnderCultistHelmetItem.isEndermanFriendly(target)) {
+        if (target != null && EnderCultistHelmetItem.isEndermanFriendly(target)) {
             this.setTarget(null);
             this.setLastHurtByMob(null);
             this.getNavigation().stop();
+            return false;
         }
-
 
         if (target != null && target.isAlive()) {
             if (this.isRitualizing()) {
                 this.stopRitualManually();
                 this.playSound(SoundEvents.ENDERMAN_STARE, 1.0F, 1.0F);
             }
-            if(this.distanceToSqr(target) > 256.0D && this.random.nextInt(100) == 0){
+            if (this.distanceToSqr(target) > 256.0D && this.random.nextInt(100) == 0) {
                 this.teleportToEntity(target);
             }
-
             return true;
         }
 
         return false;
     }
+
     @Override
     public void aiStep() {
         super.aiStep();
