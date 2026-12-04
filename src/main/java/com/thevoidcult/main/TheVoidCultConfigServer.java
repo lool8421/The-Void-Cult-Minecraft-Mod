@@ -23,6 +23,7 @@ public class TheVoidCultConfigServer {
     public static final ModConfigSpec.IntValue CULTIST_WORK_COOLDOWN;
     public static final ModConfigSpec.IntValue CULTIST_WORK_DURATION;
     public static final ModConfigSpec.IntValue ALTAR_ITEM_CAPACITY;
+    public static final ModConfigSpec.IntValue MANUAL_RITUAL_MAX_TIER;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PORTAL_MATTER_ENTITIES;
     public static final ModConfigSpec.ConfigValue<List<? extends Double>> PORTAL_MATTER_DROP_CHANCES;
 
@@ -107,6 +108,10 @@ public class TheVoidCultConfigServer {
         ALTAR_ITEM_CAPACITY = builder
                 .comment("Determines how many items can a void altar near itself before it stops working. A necessary evil to prevent lag.")
                         .defineInRange("altarItemCapacity", 50, 1, 1000);
+
+        MANUAL_RITUAL_MAX_TIER = builder
+                .comment("Sets a limit on the ritual tier when portal matter is being used on the altar, 0 disables the feature.")
+                .defineInRange("maxManualRitualTier", 5, 0, 5);
 
         builder.pop();
 

@@ -1,6 +1,7 @@
 package com.thevoidcult.items;
 
 import com.thevoidcult.blockEntities.VoidAltarBlockEntity;
+import com.thevoidcult.main.TheVoidCultConfigServer;
 import com.thevoidcult.registers.RegisterContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,9 +29,15 @@ public class PortalMatterItem extends Item {
             BlockEntity blockEntity = level.getBlockEntity(targetPos);
 
             if (blockEntity instanceof VoidAltarBlockEntity altar) {
+
+                if(TheVoidCultConfigServer.MANUAL_RITUAL_MAX_TIER.get() == 0) {
+                    level.levelEvent(1001, blockSource.pos(), 0);
+                    return itemStack;
+                }
+
                 SinsList randomSin = SinsList.WORKING_SINS.get(level.random.nextInt(SinsList.WORKING_SINS.size()));
 
-                if (altar.performWork(randomSin)) {
+                if (altar.performWork(randomSin, TheVoidCultConfigServer.MANUAL_RITUAL_MAX_TIER.get())) {
                     itemStack.shrink(1);
                     level.levelEvent(1000, blockSource.pos(), 0);
                     return itemStack;

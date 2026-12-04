@@ -2,6 +2,7 @@ package com.thevoidcult.blockEntities;
 
 import com.mojang.serialization.MapCodec;
 import com.thevoidcult.items.SinsList;
+import com.thevoidcult.main.TheVoidCultConfigServer;
 import com.thevoidcult.registers.RegisterContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -92,9 +93,13 @@ public class VoidAltarBlock extends BaseEntityBlock {
                 }
 
                 if (heldItem.is(RegisterContent.PORTAL_MATTER.get())) {
+                    if(TheVoidCultConfigServer.MANUAL_RITUAL_MAX_TIER.get() == 0){
+                        return InteractionResult.FAIL;
+                    }
+
                     SinsList randomSin = SinsList.WORKING_SINS.get(level.random.nextInt(SinsList.WORKING_SINS.size()));
 
-                    if (altar.performWork(randomSin)) {
+                    if (altar.performWork(randomSin, TheVoidCultConfigServer.MANUAL_RITUAL_MAX_TIER.get())) {
                         if (!player.getAbilities().instabuild) {
                             heldItem.shrink(1);
                         }

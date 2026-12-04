@@ -1,8 +1,10 @@
 package com.thevoidcult.blocks;
 
+import com.thevoidcult.registers.tags;
 import com.thevoidcult.utils.commonMethods;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,12 +31,14 @@ public class VolatilePortalMatterBlock extends Block {
 
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        if (!level.isClientSide && entity instanceof LivingEntity living && !living.isSteppingCarefully()) {
+        if (entity.getType().is(tags.Entities.TELEPORT_RESISTANT)) return;
+        if (!level.isClientSide && level instanceof ServerLevel serverLevel
+                && entity instanceof LivingEntity living && !living.isSteppingCarefully()) {
             long now = level.getGameTime();
             long lastTp = living.getPersistentData().getLong("voidcult_volatile_tp");
             if (now - lastTp >= 10L) {
                 living.getPersistentData().putLong("voidcult_volatile_tp", now);
-                commonMethods.randomTeleport(level, living, 0.0f);
+                commonMethods.violentRandomTeleport(serverLevel, living, 0.0f, null, 1.0f);
             }
         }
         super.stepOn(level, pos, state, entity);
@@ -46,7 +50,9 @@ public class VolatilePortalMatterBlock extends Block {
         boolean destroyed = super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
 
         if (destroyed && !level.isClientSide && !player.isCreative() && !hasSilk) {
-            commonMethods.randomTeleport(level, player, 0.0f);
+            if(player instanceof LivingEntity living && level instanceof ServerLevel serverLevel)
+            commonMethods.violentRandomTeleport(serverLevel, living, 0.0f, null, 1.0f);
+
         }
         return destroyed;
     }

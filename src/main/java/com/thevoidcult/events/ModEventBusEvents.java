@@ -5,6 +5,7 @@ import com.thevoidcult.main.TheVoidCultConfigServer;
 import com.thevoidcult.mobs.client.EndermanCultistModel;
 import com.thevoidcult.mobs.custom.EndermanCultistEntity;
 import com.thevoidcult.registers.RegisterContent;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +31,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.EnderManAngerEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 
@@ -184,5 +186,32 @@ public class ModEventBusEvents {
 
             handlePortalMatterDrop(event, baseChance);
         }
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(
+                RegisterContent.VOLATILE_PORTAL_MATTER_PROJECTILE.get(),
+                ThrownItemRenderer::new
+        );
+    }
+
+    @SubscribeEvent
+    public static void onLivingDamagePre(LivingDamageEvent.Pre event) {
+        LivingEntity target = event.getEntity();
+        Entity attacker = event.getSource().getEntity();
+        float damage = event.getNewDamage();
+
+        if (attacker instanceof LivingEntity livingAttacker && livingAttacker.hasEffect(RegisterContent.DISTORTION)) {
+            int amp = livingAttacker.getEffect(RegisterContent.DISTORTION).getAmplifier() + 1;
+            damage *= (1.0F + 0.1F * amp);
+        }
+
+        if (target.hasEffect(RegisterContent.DISTORTION)) {
+            int amp = target.getEffect(RegisterContent.DISTORTION).getAmplifier() + 1;
+            damage *= (1.0F + 0.2F * amp);
+        }
+
+        event.setNewDamage(damage);
     }
 }

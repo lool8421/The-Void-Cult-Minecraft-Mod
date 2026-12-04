@@ -6,13 +6,18 @@ import com.thevoidcult.blockEntities.VoidAltarBlock;
 import com.thevoidcult.blockEntities.VoidAltarBlockEntity;
 import com.thevoidcult.blocks.VolatilePortalMatterBlock;
 import com.thevoidcult.blocks.VolatilePortalMatterBlock;
+import com.thevoidcult.effects.distortion;
 import com.thevoidcult.items.*;
 import com.thevoidcult.main.TheVoidCult;
 import com.thevoidcult.mobs.custom.EndermanCultistEntity;
+import com.thevoidcult.mobs.custom.VolatilePortalMatterProjectile;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.food.FoodProperties;
@@ -58,7 +63,8 @@ public class RegisterContent {
     public static final DeferredItem<Item> PORTAL_MATTER = ITEMS.register("portal_matter",
             () -> new PortalMatterItem(new Item.Properties()));
     public static final DeferredItem<Item> VOLATILE_PORTAL_MATTER = ITEMS.register("volatile_portal_matter",
-            () -> new PortalMatterItem(new Item.Properties()));
+            () -> new VolatilePortalMatterItem(new Item.Properties()));
+
 
     public static final DeferredItem<Item> WRATH_FRUIT = ITEMS.register("fruit_of_wrath",
             () -> new SinFruitItem(new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.4f).alwaysEdible().build()), SinsList.WRATH));
@@ -121,6 +127,14 @@ public class RegisterContent {
     public static final Supplier<EntityType<EndermanCultistEntity>> ENDERMAN_CULTIST =
             ENTITY_TYPES.register("enderman_cultist", ()->EntityType.Builder.of(EndermanCultistEntity::new,MobCategory.CREATURE).sized(0.6f,2.9f).build("enderman_cultist"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<VolatilePortalMatterProjectile>> VOLATILE_PORTAL_MATTER_PROJECTILE =
+            ENTITY_TYPES.register("volatile_portal_matter", () -> EntityType.Builder.<VolatilePortalMatterProjectile>of(
+                            VolatilePortalMatterProjectile::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(4)
+                    .updateInterval(10)
+                    .build("volatile_portal_matter"));
+
     //block entities
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TheVoidCult.MOD_ID);
@@ -132,6 +146,20 @@ public class RegisterContent {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnderEffigyBlockEntity>> ENDER_EFFIGY_BE =
             BLOCK_ENTITIES.register("ender_effigy", () ->
                     BlockEntityType.Builder.of(EnderEffigyBlockEntity::new, ENDER_EFFIGY.get()).build(null));
+
+    //effects
+
+    public static final DeferredRegister<MobEffect> MOB_EFFECTS =
+            DeferredRegister.create(Registries.MOB_EFFECT, "thevoidcult");
+
+    public static final DeferredHolder<MobEffect, distortion> DISTORTION =
+            MOB_EFFECTS.register("distortion", distortion::new);
+
+    //misc tags
+
+    public static final TagKey<EntityType<?>> TELEPORT_RESISTANT =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("thevoidcult", "teleport_resistant"));
+
     //creative mode
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB = DeferredRegister.create(Registries.CREATIVE_MODE_TAB,TheVoidCult.MOD_ID);
@@ -171,6 +199,7 @@ public class RegisterContent {
         BLOCK_ENTITIES.register(eventBus);
         CREATIVE_MODE_TAB.register(eventBus);
         ENTITY_TYPES.register(eventBus);
+        MOB_EFFECTS.register(eventBus);
         RegisterOptionalDataPacks.register(eventBus);
     }
 

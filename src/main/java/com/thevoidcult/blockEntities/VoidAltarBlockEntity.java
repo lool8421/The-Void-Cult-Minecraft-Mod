@@ -457,9 +457,9 @@ public class VoidAltarBlockEntity extends BlockEntity {
         return this.workerIds.contains(uuid);
     }
 
-    private void spawnPortalMatterBonus() {
+    private void spawnPortalMatterBonus(int effectiveTier) {
 
-        double portalMatterChance = TheVoidCultConfigServer.ALTAR_MATTER_DROP_CHANCE.get() + (TheVoidCultConfigServer.ALTAR_MATTER_DROP_CHANCE_PER_TIER.get() * this.AltarTier);
+        double portalMatterChance = TheVoidCultConfigServer.ALTAR_MATTER_DROP_CHANCE.get() + (TheVoidCultConfigServer.ALTAR_MATTER_DROP_CHANCE_PER_TIER.get() * effectiveTier);
 
         if (level.getRandom().nextDouble() < portalMatterChance) {
             double spawnX = this.getBlockPos().getX() + 0.5;
@@ -500,6 +500,10 @@ public class VoidAltarBlockEntity extends BlockEntity {
     }
 
     public boolean performWork(SinsList sinType) {
+        return this.performWork(sinType, 5);
+    }
+
+    public boolean performWork(SinsList sinType, int tierLimit) {
         if (sinType == SinsList.NONE) return false;
 
         //some cap to items so it doesn't kill the server
@@ -514,16 +518,19 @@ public class VoidAltarBlockEntity extends BlockEntity {
             }
             return false;
         }
-        if(this.AltarTier == 0) return false;
+
+        int effectiveTier = Math.min(this.AltarTier, tierLimit);
+
+        if(effectiveTier == 0) return false;
 
         String sinName = sinType.name().toLowerCase();
 
-        ResourceLocation tableLocation = ResourceLocation.fromNamespaceAndPath("thevoidcult", "thevoidcult_rituals/ritual_" + sinName + "_" + this.AltarTier);
+        ResourceLocation tableLocation = ResourceLocation.fromNamespaceAndPath("thevoidcult", "thevoidcult_rituals/ritual_" + sinName + "_" + effectiveTier);
 
         if(level instanceof ServerLevel serverLevel)
             serverLevel.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5D, pos.getY() + 1D, pos.getZ() + 0.5D, 10, 0.15D, 0.05D, 0.15D, 0.0D);
         this.spawnLootFromTable(tableLocation);
-        this.spawnPortalMatterBonus();
+        this.spawnPortalMatterBonus(effectiveTier);
         return true;
     }
 

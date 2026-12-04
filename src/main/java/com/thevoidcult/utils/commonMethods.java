@@ -1,11 +1,15 @@
 package com.thevoidcult.utils;
 
 import com.thevoidcult.main.TheVoidCultConfigServer;
+import com.thevoidcult.registers.RegisterContent;
+import com.thevoidcult.registers.tags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.level.Level;
@@ -43,6 +47,7 @@ public class commonMethods {
                 SoundEvent soundEvent = entity instanceof Fox ? SoundEvents.FOX_TELEPORT : SoundEvents.CHORUS_FRUIT_TELEPORT;
                 serverLevel.playSound(null, x, y, z, soundEvent, SoundSource.PLAYERS, 1.0F, 1.0F);
                 entity.playSound(soundEvent, 1.0F, 1.0F);
+                entity.resetFallDistance();
 
                     if(level.random.nextFloat() < PortalMatterChance)
                         spawnPortalMatter(serverLevel, entity.position());
@@ -53,5 +58,34 @@ public class commonMethods {
         }
 
         return false;
+    }
+
+    public static boolean violentRandomTeleport(ServerLevel level, LivingEntity target, float portalMatterDropChance,
+                                                DamageSource damageSource, float damageAmount) {
+        if (target.getType().is(tags.Entities.TELEPORT_RESISTANT)) {
+            return false;
+        }
+
+        boolean teleported = randomTeleport(level, target, portalMatterDropChance);
+        if (!teleported) {
+            return false;
+        }
+
+        if (damageAmount > 0.0F) {
+            DamageSource resolvedSource = damageSource != null ? damageSource : level.damageSources().magic();
+            target.hurt(resolvedSource, damageAmount);
+        }
+
+        int newDuration = 100;
+        int newAmplifier = 0;
+
+        MobEffectInstance existing = target.getEffect(RegisterContent.DISTORTION);
+        if (existing != null) {
+            newDuration = Math.min(existing.getDuration() + 200, 1200);
+            newAmplifier = Math.min(4, existing.getAmplifier() + 1);
+        }
+
+        target.addEffect(new MobEffectInstance(RegisterContent.DISTORTION, newDuration, newAmplifier));
+        return true;
     }
 }

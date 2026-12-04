@@ -26,6 +26,8 @@
 
   "entity.thevoidcult.enderman_cultist": "Enderman Cultist",
 
+  "effect.thevoidcult.distortion": "Distorted",
+
   "creativetab.thevoidcult.thevoidcult_items": "The Void Cult",
 
   "message.thevoidcult.cultist_is_the_same_type": "The cultist is already of this type.",
