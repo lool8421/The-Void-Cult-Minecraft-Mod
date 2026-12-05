@@ -5,6 +5,7 @@ import com.thevoidcult.main.TheVoidCultConfigServer;
 import com.thevoidcult.mobs.client.EndermanCultistModel;
 import com.thevoidcult.mobs.custom.EndermanCultistEntity;
 import com.thevoidcult.registers.RegisterContent;
+import com.thevoidcult.utils.commonMethods;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -200,16 +201,26 @@ public class ModEventBusEvents {
     public static void onLivingDamagePre(LivingDamageEvent.Pre event) {
         LivingEntity target = event.getEntity();
         Entity attacker = event.getSource().getEntity();
+
         float damage = event.getNewDamage();
 
         if (attacker instanceof LivingEntity livingAttacker && livingAttacker.hasEffect(RegisterContent.DISTORTION)) {
+            Level attackerLevel = attacker.level();
             int amp = livingAttacker.getEffect(RegisterContent.DISTORTION).getAmplifier() + 1;
             damage *= (1.0F + 0.1F * amp);
+            if(attackerLevel.getRandom().nextFloat() <= 0.1f * amp){
+                commonMethods.randomTeleport(attackerLevel, target, 0.0f, 5.0D);
+            }
         }
 
         if (target.hasEffect(RegisterContent.DISTORTION)) {
+            Level targetLevel = target.level();
             int amp = target.getEffect(RegisterContent.DISTORTION).getAmplifier() + 1;
             damage *= (1.0F + 0.2F * amp);
+            if(targetLevel.getRandom().nextFloat() <= 0.1f * amp && attacker instanceof LivingEntity livingAttacker){
+                Level attackerLevel = livingAttacker.level();
+                commonMethods.randomTeleport(attackerLevel, livingAttacker, 0.0f, 5.0D);
+            }
         }
 
         event.setNewDamage(damage);

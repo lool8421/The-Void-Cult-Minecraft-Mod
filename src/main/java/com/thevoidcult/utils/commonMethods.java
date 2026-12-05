@@ -20,7 +20,15 @@ import static com.thevoidcult.events.ModEventBusEvents.spawnPortalMatter;
 
 public class commonMethods {
 
-    public static boolean randomTeleport(Level level, LivingEntity entity, float PortalMatterChance) {
+    public static boolean randomTeleport(Level level, LivingEntity entity){
+        return randomTeleport(level, entity, 0.0f, 16.0D);
+    }
+
+    public static boolean randomTeleport(Level level, LivingEntity entity, float PortalMatterChance){
+        return randomTeleport(level, entity, PortalMatterChance, 16.0D);
+    }
+
+    public static boolean randomTeleport(Level level, LivingEntity entity, float PortalMatterChance, double radius) {
         if (!(level instanceof ServerLevel serverLevel)) return false;
 
         double x = entity.getX();
@@ -30,9 +38,9 @@ public class commonMethods {
         int maxY = minY + serverLevel.getLogicalHeight() - 1;
 
         for (int i = 0; i < 16; ++i) {
-            double targetX = x + (entity.getRandom().nextDouble() - 0.5D) * 16.0D;
+            double targetX = x + (entity.getRandom().nextDouble() - 0.5D) * radius;
             double targetY = Mth.clamp(y + (double) (entity.getRandom().nextInt(16) - 8), minY, maxY);
-            double targetZ = z + (entity.getRandom().nextDouble() - 0.5D) * 16.0D;
+            double targetZ = z + (entity.getRandom().nextDouble() - 0.5D) * radius;
 
             EntityTeleportEvent.ChorusFruit event = new EntityTeleportEvent.ChorusFruit(entity, targetX, targetY, targetZ);
             if (NeoForge.EVENT_BUS.post(event).isCanceled()) {

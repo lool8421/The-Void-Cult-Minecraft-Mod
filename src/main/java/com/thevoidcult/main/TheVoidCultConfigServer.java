@@ -87,7 +87,7 @@ public class TheVoidCultConfigServer {
 
         ALTAR_MAX_CRYSTALS = builder
                 .comment("Max amount of end crystals allowed to influence an altar")
-                .defineInRange("altarMatterDropChance", 4, 0, 255);
+                .defineInRange("altarCrystalCap", 4, 0, 255);
 
         ALTAR_CRYSTAL_RANGE = builder
                 .comment("Range of detection of end crystals by a void altar")
