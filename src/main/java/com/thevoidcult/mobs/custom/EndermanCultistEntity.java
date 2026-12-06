@@ -36,6 +36,7 @@ import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
@@ -54,6 +55,8 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
     private UUID leadingPlayerUUID = null;
     private int teleportCooldown = 60;
     private int matterCreationCooldown = 400;
+    private Vec3 lastCheckPos = Vec3.ZERO;
+    private int consecutiveAltarFails = 0;
 
     public EndermanCultistEntity(EntityType<? extends PathfinderMob> entityType, Level level){
         super(entityType, level);
@@ -407,6 +410,23 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
 
     }
 
+    private BlockPos getNearbyAltarAccessPos(BlockPos altarPos) {
+        BlockPos[] offsets = {
+                altarPos.north(),
+                altarPos.south(),
+                altarPos.east(),
+                altarPos.west()
+        };
+
+        for (BlockPos pos : offsets) {
+            if (this.level().getBlockState(pos).isAir() && !this.level().getBlockState(pos.below()).isAir()) {
+                return pos;
+            }
+        }
+
+        return altarPos;
+    }
+
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         if (target != null && EnderCultistHelmetItem.isEndermanFriendly(target)) {
@@ -463,17 +483,52 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
                 return;
             }
 
-            if(this.workCooldown > 0) {
+            if (this.workCooldown > 0) {
                 --this.workCooldown;
-            }
-            else {
-                    validateAltar();
+            } else {
+                validateAltar();
 
-                if (this.assignedAltarPos != null && this.workCooldown <= 0) {
-                    performWorkCycle();
+                if (this.assignedAltarPos != null) {
+                    BlockPos accessPos = getNearbyAltarAccessPos(this.assignedAltarPos);
+
+                    if (!this.blockPosition().closerThan(this.assignedAltarPos, 3.5D)) {
+                        Path path = this.getNavigation().createPath(accessPos, 1);
+
+                        // Check if position changed since last evaluation (< 0.2 blocks movement)
+                        Vec3 currentPos = this.position();
+                        boolean hasNotMoved = currentPos.distanceToSqr(this.lastCheckPos) < 0.04D;
+                        this.lastCheckPos = currentPos;
+
+                        if (path != null && path.canReach() && !hasNotMoved) {
+                            this.getNavigation().moveTo(path, 1.0D);
+                            this.workCooldown = 40;
+                            this.consecutiveAltarFails = 0;
+                        } else {
+                            // Path failed OR we are stuck trying to move but not making physical progress
+                            this.consecutiveAltarFails++;
+                            this.getNavigation().stop();
+
+                            if (this.consecutiveAltarFails >= 3) {
+                                this.teleportToBlock(this.assignedAltarPos);
+                                this.consecutiveAltarFails = 0;
+                                this.workCooldown = 60;
+                            } else {
+                                this.workCooldown = 80;
+                            }
+                        }
+                    } else {
+                        performWorkCycle();
+                        this.workCooldown = 60;
+                        this.consecutiveAltarFails = 0;
+                        this.lastCheckPos = this.position();
+                    }
+                } else {
+                    this.workCooldown = 40;
+                    this.consecutiveAltarFails = 0;
                 }
             }
-            if (this.tickCount % 100 == 0 && this.assignedAltarPos != null) {
+
+            if (this.tickCount % 100 == 0 && this.assignedAltarPos != null) { //check to make them not wander too far away
                 double distSqr = this.distanceToSqr(Vec3.atCenterOf(this.assignedAltarPos));
 
                 if (distSqr > 1024.0D) {
@@ -546,17 +601,27 @@ public class EndermanCultistEntity extends PathfinderMob implements NeutralMob {
 
 
     protected void teleportToEntity(Entity entity) {
+        this.teleportNear(entity.position(), 4.0D);
+    }
 
-        if(teleportCooldown > 0) return;
+    protected void teleportToBlock(BlockPos pos) {
+        if (this.level().isLoaded(pos)) {
+            this.teleportNear(Vec3.atBottomCenterOf(pos), 2.0D);
+        }
+    }
+
+    protected void teleportNear(Vec3 center, double radius) {
+        if (this.teleportCooldown > 0) return;
+
         for (int i = 0; i < 16; ++i) {
-            double d0 = entity.getX() + (this.random.nextDouble() - 0.5D) * 8.0D;
-            double d1 = entity.getY() + (double)(this.random.nextInt(8) - 4);
-            double d2 = entity.getZ() + (this.random.nextFloat() - 0.5D) * 8.0D;
+            double x = center.x + (this.random.nextDouble() - 0.5D) * (radius * 2.0D);
+            double y = center.y + (double)(this.random.nextInt(5));
+            double z = center.z + (this.random.nextDouble() - 0.5D) * (radius * 2.0D);
 
-            if (this.randomTeleport(d0, d1, d2, true)) {
+            if (this.randomTeleport(x, y, z, true)) {
                 this.teleportCooldown = 60;
-                if(this.matterCreationCooldown <= 0) {
-                    EntityTeleportEvent.EnderEntity event = new EntityTeleportEvent.EnderEntity(this, d0, d1, d2);
+                if (this.matterCreationCooldown <= 0) {
+                    EntityTeleportEvent.EnderEntity event = new EntityTeleportEvent.EnderEntity(this, x, y, z);
                     if (NeoForge.EVENT_BUS.post(event).isCanceled()) continue;
                 }
                 this.matterCreationCooldown = 400;
