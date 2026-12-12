@@ -217,9 +217,8 @@ public class ModEventBusEvents {
             Level targetLevel = target.level();
             int amp = target.getEffect(RegisterContent.DISTORTION).getAmplifier() + 1;
             damage *= (1.0F + 0.2F * amp);
-            if(targetLevel.getRandom().nextFloat() <= 0.1f * amp && attacker instanceof LivingEntity livingAttacker){
-                Level attackerLevel = livingAttacker.level();
-                commonMethods.randomTeleport(attackerLevel, livingAttacker, 0.0f, 5.0D);
+            if(targetLevel.getRandom().nextFloat() <= 0.1f * amp){
+                commonMethods.randomTeleport(targetLevel, target, 0.0f, 5.0D);
             }
         }
 

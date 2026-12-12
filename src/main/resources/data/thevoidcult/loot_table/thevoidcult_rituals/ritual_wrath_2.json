@@ -37,7 +37,7 @@
 
         {"type": "minecraft:item",
           "name": "thevoidcult:mob_pearl",
-          "weight": 1,
+          "weight": 100,
           "functions": [{"function": "minecraft:set_count", "count": {
             "min": 1,
             "max": 1
