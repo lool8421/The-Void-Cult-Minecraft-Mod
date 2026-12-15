@@ -84,16 +84,21 @@ public class commonMethods {
             target.hurt(resolvedSource, damageAmount);
         }
 
-        int newDuration = 100;
+        int timeIncrement = TheVoidCultConfigServer.VIOLENT_TELEPORT_DISTORTION_TIME_INCREMENT.get();
+        int timeCap = TheVoidCultConfigServer.VIOLENT_TELEPORT_DISTORTION_TIME_CAP.get();
+        int effectCap = TheVoidCultConfigServer.VIOLENT_TELEPORT_DISTORTION_EFFECT_CAP.get();
+
+        int newDuration = Math.min(timeIncrement, timeCap);
         int newAmplifier = 0;
 
         MobEffectInstance existing = target.getEffect(RegisterContent.DISTORTION);
         if (existing != null) {
-            newDuration = Math.min(existing.getDuration() + 200, 1200);
-            newAmplifier = Math.min(4, existing.getAmplifier() + 1);
+            newDuration = Math.min(existing.getDuration() + timeIncrement, timeCap);
+            newAmplifier = Math.min(effectCap, existing.getAmplifier() + 1);
         }
 
         target.addEffect(new MobEffectInstance(RegisterContent.DISTORTION, newDuration, newAmplifier));
+
         return true;
     }
 }

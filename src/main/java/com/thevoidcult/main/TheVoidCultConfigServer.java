@@ -30,6 +30,12 @@ public class TheVoidCultConfigServer {
     public static final ModConfigSpec.IntValue EFFIGY_WORK_COOLDOWN;
     public static final ModConfigSpec.IntValue EFFIGY_SLOT_USAGE;
 
+    public static final ModConfigSpec.IntValue VOLATILE_PORTAL_MATTER_COOLDOWN;
+    public static final ModConfigSpec.DoubleValue VOLATILE_PORTAL_MATTER_RADIUS;
+    public static final ModConfigSpec.IntValue VIOLENT_TELEPORT_DISTORTION_TIME_INCREMENT;
+    public static final ModConfigSpec.IntValue VIOLENT_TELEPORT_DISTORTION_TIME_CAP;
+    public static final ModConfigSpec.IntValue VIOLENT_TELEPORT_DISTORTION_EFFECT_CAP;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -124,6 +130,30 @@ public class TheVoidCultConfigServer {
         EFFIGY_SLOT_USAGE = builder
                 .comment("How many altar slots an effigy will use")
                 .defineInRange("effigySlotUsage", 2, 1, 8);
+
+        builder.pop();
+
+        builder.push("Misc settings");
+
+        VOLATILE_PORTAL_MATTER_COOLDOWN = builder
+                .comment("Cooldown between throws of volatile portal matter")
+                .defineInRange("volatilePortalMatterCooldown", 20, 1, 72000);
+
+        VOLATILE_PORTAL_MATTER_RADIUS = builder
+                .comment("Blast radius for volatile portal matter explosion")
+                .defineInRange("volatilePortalMatterRadius", 3.5, 0.5, 50.0);
+
+        VIOLENT_TELEPORT_DISTORTION_TIME_INCREMENT = builder
+                .comment("Sets the increment to distortion effect duration on violent teleport (in ticks)")
+                .defineInRange("ViolentExplosionDistortionTimeIncrement", 100, 1, 1728000);
+
+        VIOLENT_TELEPORT_DISTORTION_TIME_CAP = builder
+                .comment("Limit to how long distortion effect can last")
+                .defineInRange("ViolentExplosionDistortionTimeCap", 1200, 1, 1728000);
+
+        VIOLENT_TELEPORT_DISTORTION_EFFECT_CAP = builder
+                .comment("Max distortion level from violent explosions (counting from 0)")
+                .defineInRange("ViolentExplosionAmplifierCap", 0, 4, 255);
 
 
         builder.comment("To edit ritual loot tables, overwrite loot tables with a datapack at: data/thevoidcult/loot_tables/rituals/ritual_<type>_<tier>.json\n" +

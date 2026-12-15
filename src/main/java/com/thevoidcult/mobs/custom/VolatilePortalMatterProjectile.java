@@ -1,5 +1,6 @@
 package com.thevoidcult.mobs.custom;
 
+import com.thevoidcult.main.TheVoidCultConfigServer;
 import com.thevoidcult.registers.tags;
 import com.thevoidcult.registers.RegisterContent;
 import com.thevoidcult.utils.commonMethods;
@@ -43,7 +44,7 @@ public class VolatilePortalMatterProjectile extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!this.level().isClientSide && this.level() instanceof ServerLevel serverLevel) {
-            double radius = 3D;
+            double radius = TheVoidCultConfigServer.VOLATILE_PORTAL_MATTER_RADIUS.get();
             AABB area = this.getBoundingBox().inflate(radius);
             List<LivingEntity> targets = serverLevel.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive);
 

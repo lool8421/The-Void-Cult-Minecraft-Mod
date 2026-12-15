@@ -1,5 +1,6 @@
 package com.thevoidcult.items;
 
+import com.thevoidcult.main.TheVoidCultConfigServer;
 import com.thevoidcult.mobs.custom.VolatilePortalMatterProjectile;
 import com.thevoidcult.registers.RegisterContent;
 import net.minecraft.core.Direction;
@@ -31,7 +32,7 @@ public class VolatilePortalMatterItem extends Item implements ProjectileItem {
                 SoundEvents.ENDER_PEARL_THROW, SoundSource.NEUTRAL,
                 0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
 
-        player.getCooldowns().addCooldown(this, 15);
+        player.getCooldowns().addCooldown(this, TheVoidCultConfigServer.VOLATILE_PORTAL_MATTER_COOLDOWN.get());
 
         if (!level.isClientSide) {
             VolatilePortalMatterProjectile projectile = new VolatilePortalMatterProjectile(level, player);
