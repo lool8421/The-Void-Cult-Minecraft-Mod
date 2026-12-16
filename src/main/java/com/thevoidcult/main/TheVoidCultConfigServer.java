@@ -153,7 +153,7 @@ public class TheVoidCultConfigServer {
 
         VIOLENT_TELEPORT_DISTORTION_EFFECT_CAP = builder
                 .comment("Max distortion level from violent explosions (counting from 0)")
-                .defineInRange("ViolentExplosionAmplifierCap", 0, 4, 255);
+                .defineInRange("ViolentExplosionAmplifierCap", 4, 0, 255);
 
 
         builder.comment("To edit ritual loot tables, overwrite loot tables with a datapack at: data/thevoidcult/loot_tables/rituals/ritual_<type>_<tier>.json\n" +
